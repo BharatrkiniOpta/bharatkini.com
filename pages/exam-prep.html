@@ -28,14 +28,14 @@
       name="twitter:description"
       content="Practise for Exam 3 with timed MCQs, answer explanations and downloadable results. Progress stays on this device."
     />
-    <link rel="stylesheet" href="../assets/css/styles.css?v=20261212-ex3" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=20261212-ex3-review1" />
   </head>
   <body id="exam3">
     <!-- Disclaimer modal: shown on first visit until user accepts -->
     <div id="disclaimer-modal" class="mcq-disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title" hidden>
       <div class="mcq-disclaimer-modal__inner">
         <h2 id="disclaimer-modal-title">Disclaimer</h2>
-        <div class="mcq-disclaimer-modal__body">
+        <div class="mcq-disclaimer-modal__body" tabindex="0" role="region" aria-label="Disclaimer terms">
           <p>These MCQ drills are a personal study tool built by Bharat Kini to prepare for his own exam. They are not affiliated with, endorsed by, or sourced from any institution, university, professor, examination body, or educational organisation.</p>
           <p>Bharat used AI to draft these original practice questions. They are unofficial and have not been verified by an examination authority.</p>
           <p>If you choose to use these drills:</p>
@@ -89,23 +89,21 @@
       </div>
     </header>
 
-    <!-- Disclaimer banner: shown after acceptance, rotates through disclaimer segments.
-         Hover expands to show the full disclaimer text. -->
-    <div id="disclaimer-banner" class="mcq-disclaimer-banner" hidden aria-live="off">
-      <p class="mcq-disclaimer-banner__text" id="disclaimer-banner-text"></p>
-      <div class="mcq-disclaimer-banner__full" aria-hidden="true">
+    <details id="disclaimer-banner" class="mcq-disclaimer-banner" hidden>
+      <summary><span id="disclaimer-banner-text" class="mcq-disclaimer-banner__text"></span> <strong>Full disclaimer</strong></summary>
+      <div class="mcq-disclaimer-banner__full">
         <p>These MCQ drills are a personal study tool built by Bharat Kini to prepare for his own exam. They are not affiliated with, endorsed by, or sourced from any institution, university, professor, examination body, or educational organisation.</p>
         <p>Bharat used AI to draft these original practice questions. They are unofficial and have not been verified by an examination authority.</p>
         <p>If you choose to use these drills: You do so entirely at your own risk and on the understanding that the questions, options, and stated answers may contain errors, outdated information, or misinterpretations. The drills are not a substitute for official study materials, coursework, or examination-preparation resources from your institution. You are strongly encouraged to use professionally prepared materials instead. You release Bharat Kini from any liability for outcomes including (but not limited to) incorrect answers, exam performance, lost study time, missed grades, or any other direct or indirect consequence of using this content. The author does not recommend using these drills as your primary or sole preparation resource.</p>
         <p>By starting any drill on this page you have acknowledged that you have read and accepted this disclaimer.</p>
       </div>
-    </div>
+    </details>
 
     <main id="main-content" class="page-shell mcq-page">
       <div class="container">
         <header id="mcq-page-header" class="page-header mcq-header">
           <p class="eyebrow">Exam prep</p>
-          <h1>Exam 3 practice</h1>
+          <h1 tabindex="-1">Exam 3 practice</h1>
           <p class="page-intro">
             Each drill has <strong>45 questions in 60 minutes</strong>. Allow 80 seconds per question. There is no negative marking.
           </p>
@@ -131,7 +129,7 @@
         </section>
 
         <section id="quiz-selection" class="mcq-selection" aria-labelledby="quiz-selection-title">
-          <h2 id="quiz-selection-title">Choose a drill</h2>
+          <h2 id="quiz-selection-title" tabindex="-1">Choose a drill</h2>
           <p>In practice, the timer switches to elapsed time at 60 minutes. Submit when ready to see answer explanations.</p>
           <p id="drill-summary">Your progress and results stay in this browser.</p>
           <noscript>Enable JavaScript to start a drill.</noscript>
@@ -189,24 +187,25 @@
             <button id="download-report" class="button button--primary" type="button">Download Excel</button>
           </div>
 
+          <p id="report-count" role="status"></p>
           <div class="mcq-table-wrap">
             <table id="results-table" class="mcq-report-table">
               <thead>
                 <tr>
-                  <th scope="col" data-sort="question">Question</th>
-                  <th scope="col" data-sort="options">4 options</th>
-                  <th scope="col" data-sort="selected">Selected option</th>
-                  <th scope="col" data-sort="answer">Answer and explanation</th>
-                  <th scope="col" data-sort="reviewStatus">Review status</th>
-                  <th scope="col" data-sort="result">Result</th>
+                  <th scope="col" data-sort="question"><button type="button">Question</button></th>
+                  <th scope="col" data-sort="options"><button type="button">4 options</button></th>
+                  <th scope="col" data-sort="selected"><button type="button">Selected option</button></th>
+                  <th scope="col" data-sort="answer"><button type="button">Answer and explanation</button></th>
+                  <th scope="col" data-sort="reviewStatus"><button type="button">Review status</button></th>
+                  <th scope="col" data-sort="result"><button type="button">Result</button></th>
                 </tr>
                 <tr class="column-filter-row">
-                  <th scope="col"><input type="search" data-column-filter="question" aria-label="Filter questions" /></th>
-                  <th scope="col"><input type="search" data-column-filter="options" aria-label="Filter options" /></th>
-                  <th scope="col"><input type="search" data-column-filter="selected" aria-label="Filter selected answers" /></th>
-                  <th scope="col"><input type="search" data-column-filter="answer" aria-label="Filter answers and explanations" /></th>
-                  <th scope="col"><input type="search" data-column-filter="reviewStatus" aria-label="Filter review statuses" /></th>
-                  <th scope="col"><input type="search" data-column-filter="result" aria-label="Filter result" /></th>
+                  <td><input type="search" data-column-filter="question" aria-label="Filter questions" /></td>
+                  <td><input type="search" data-column-filter="options" aria-label="Filter options" /></td>
+                  <td><input type="search" data-column-filter="selected" aria-label="Filter selected answers" /></td>
+                  <td><input type="search" data-column-filter="answer" aria-label="Filter answers and explanations" /></td>
+                  <td><input type="search" data-column-filter="reviewStatus" aria-label="Filter review statuses" /></td>
+                  <td><input type="search" data-column-filter="result" aria-label="Filter result" /></td>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -225,7 +224,7 @@
     </footer>
 
     <script src="../assets/js/script.js"></script>
-    <script src="../assets/js/mcq-data.js?v=20261212-ex3"></script>
-    <script src="../assets/js/mcq-practice.js?v=20261212-ex3"></script>
+    <script src="../assets/js/mcq-data.js?v=20261212-ex3-review1"></script>
+    <script src="../assets/js/mcq-practice.js?v=20261212-ex3-review1"></script>
   </body>
 </html>

@@ -350,8 +350,9 @@ function saveCompletion(quizId, payload) {
   all[quizId] = payload;
   try {
     localStorage.setItem(COMPLETION_STORAGE_KEY, JSON.stringify(all));
+    return true;
   } catch (_error) {
-    // localStorage may be unavailable in private mode; ignore.
+    return false;
   }
 }
 
@@ -415,7 +416,9 @@ function startRotatingBanner() {
   bannerSegmentIndex = 0;
   disclaimerBannerText.textContent = DISCLAIMER_SEGMENTS[0];
   disclaimerBanner.hidden = false;
-  bannerRotateId = window.setInterval(rotateBannerSegment, 5000);
+  if (!disclaimerBanner.open && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bannerRotateId = window.setInterval(rotateBannerSegment, 5000);
+  }
 }
 
 // Mark everything except the modal as inert + hidden from assistive tech, so
@@ -443,6 +446,15 @@ function getModalFocusables() {
   ).filter((el) => !el.disabled && !el.hidden && el.offsetParent !== null);
 }
 
+function focusHeading(heading) {
+  window.scrollTo({top: 0, behavior: "instant"});
+  heading.focus({preventScroll: true});
+  const rect = heading.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight || rect.top < document.querySelector(".site-header").getBoundingClientRect().bottom) {
+    heading.scrollIntoView({block: "center", behavior: "instant"});
+  }
+}
+
 function checkDisclaimer() {
   if (loadDisclaimerStatus() === "accepted") {
     startRotatingBanner();
@@ -451,7 +463,7 @@ function checkDisclaimer() {
     setBackgroundInert(true);
     // Move keyboard focus into the modal so screen-reader and keyboard users
     // land inside it rather than tabbing through the obscured page behind it.
-    disclaimerDeny?.focus();
+    disclaimerModal.querySelector(".mcq-disclaimer-modal__body").focus({preventScroll: true});
   }
 }
 
@@ -682,15 +694,16 @@ function renderQuestionNavigator() {
   }).join("");
 }
 
+function refreshProgress() {
+  answeredCount.textContent = `${answers.filter(Boolean).length} answered, ${reviewFlags.filter(Boolean).length} marked`;
+}
+
 function renderQuestion() {
   const question = activeQuiz.questions[activeQuestionIndex];
   const selected = answers[activeQuestionIndex];
   const total = activeQuiz.questions.length;
-  const answeredTotal = answers.filter(Boolean).length;
-  const flaggedTotal = reviewFlags.filter(Boolean).length;
-
   questionProgress.textContent = `Question ${activeQuestionIndex + 1} of ${total}`;
-  answeredCount.textContent = `${answeredTotal} answered, ${flaggedTotal} marked`;
+  refreshProgress();
   if (question.provisional) {
     questionText.innerHTML = `<span class="mcq-badge mcq-badge--provisional">[PROVISIONAL]</span> ${escapeHtml(question.question)}`;
   } else {
@@ -718,6 +731,7 @@ function storeSelectedAnswer() {
   const nextAnswer = selected ? selected.value : "";
   answers[activeQuestionIndex] = nextAnswer;
   updateReviewAnswerChange(activeQuestionIndex, nextAnswer);
+  refreshProgress();
   saveAttempt();
   renderQuestionNavigator();
 }
@@ -895,7 +909,7 @@ function finishAttempt(message) {
   const percent = Math.round((correct / total) * 100);
   const durationSeconds = Math.max(0, (getCurrentTime() - startedAt) / 1000);
 
-  saveCompletion(activeQuiz.id, {
+  const saved = saveCompletion(activeQuiz.id, {
     durationSeconds,
     completedAt: Date.now(),
     correct,
@@ -915,6 +929,9 @@ function finishAttempt(message) {
   });
 
   scoreSummary.textContent = `${message} Score: ${correct} / ${total} (${percent}%). Time: ${formatDuration(durationSeconds)}. Attempt ID: ${attemptId}.`;
+  if (!saved) {
+    scoreSummary.textContent += " This result could not be saved. Download Excel before leaving this screen.";
+  }
   reportSearch.value = "";
   columnFilters.forEach((input) => {
     input.value = "";
@@ -940,6 +957,9 @@ function filteredRows() {
     const matchesGlobal = !globalNeedle || values.some((value) => normalized(value).includes(globalNeedle));
     const matchesColumns = filters.every(({ key, value }) => {
       const content = key === "answer" ? row.answer + " " + row.explanation : row[key];
+      if (key === "reviewStatus" && value.startsWith("marked")) {
+        return normalized(content).startsWith(value);
+      }
       return !value || normalized(content).includes(value);
     });
     return matchesGlobal && matchesColumns;
@@ -969,12 +989,15 @@ function resultClass(row) {
 
 function renderReportTable() {
   const rows = sortRows(filteredRows());
+  document.querySelector("#report-count").textContent = rows.length
+    ? `Showing ${rows.length} of ${reportRows.length} questions.`
+    : "No matching questions. Try clearing the filters.";
   resultsTable?.querySelectorAll("thead tr:first-child th[data-sort]").forEach((header) => {
     const key = header.dataset.sort;
     if (sortState.key === key) {
       header.setAttribute("aria-sort", sortState.direction === "asc" ? "ascending" : "descending");
     } else {
-      header.setAttribute("aria-sort", "none");
+      header.removeAttribute("aria-sort");
     }
   });
   resultsBody.innerHTML = rows.map((row) => `
@@ -1240,12 +1263,12 @@ restartQuiz?.addEventListener("click", () => {
     if (badge) badge.remove();
   }
   if (mcqPageHeader) mcqPageHeader.hidden = false;
-  if (loadDisclaimerStatus() === "accepted") startRotatingBanner();
+  startRotatingBanner();
   resultsPanel.hidden = true;
   quizSelection.hidden = false;
   renderQuizChoices();
   renderSavedAttemptNotice();
-  window.scrollTo({top: 0, behavior: "instant"});
+  focusHeading(document.querySelector("#quiz-selection-title"));
 });
 resetCompletionsButton?.addEventListener("click", () => {
   const ok = window.confirm("Clear all saved Exam 3 scores, times and reports in this browser?");
@@ -1257,21 +1280,13 @@ reportSearch?.addEventListener("input", renderReportTable);
 columnFilters.forEach((input) => input.addEventListener("input", renderReportTable));
 downloadReport?.addEventListener("click", downloadExcel);
 resultsTable?.querySelectorAll("thead tr:first-child th[data-sort]").forEach((header) => {
-  header.tabIndex = 0;
-  header.setAttribute("role", "button");
-  header.addEventListener("click", () => {
+  header.querySelector("button").addEventListener("click", () => {
     const key = header.dataset.sort;
     sortState = {
       key,
       direction: sortState.key === key && sortState.direction === "asc" ? "desc" : "asc",
     };
     renderReportTable();
-  });
-  header.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      header.click();
-    }
   });
 });
 
@@ -1341,16 +1356,12 @@ disclaimerAccept?.addEventListener("click", () => {
   }
   setBackgroundInert(false);
   startRotatingBanner();
-  window.scrollTo({top: 0, behavior: "instant"});
+  focusHeading(mcqPageHeader.querySelector("h1"));
 });
 
-// Pause rotation while hovering (full text shown via CSS); resume on leave.
-disclaimerBanner?.addEventListener("mouseenter", () => {
-  stopRotatingBanner(); // cancels interval AND any pending fade setTimeout
-});
-
-disclaimerBanner?.addEventListener("mouseleave", () => {
-  bannerRotateId = window.setInterval(rotateBannerSegment, 5000);
+disclaimerBanner?.addEventListener("toggle", () => {
+  if (disclaimerBanner.open || disclaimerBanner.hidden) stopRotatingBanner();
+  else startRotatingBanner();
 });
 
 if (/^#exam\d+$/i.test(location.hash) && location.hash !== "#exam3") {
