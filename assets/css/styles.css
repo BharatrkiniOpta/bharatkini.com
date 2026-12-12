@@ -988,7 +988,7 @@ img {
 
 .mcq-report-table {
   width: 100%;
-  min-width: 1320px;
+  font-size: 0.92rem;
   border-collapse: collapse;
 }
 
@@ -1074,58 +1074,6 @@ img {
   font-size: 0.85rem;
   color: #334155;
   line-height: 1.45;
-}
-
-.mcq-exam2-spec-card {
-  margin: 1.25rem 0;
-  padding: 1.25rem;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  border-radius: 8px;
-}
-
-.mcq-exam2-spec-card__header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.mcq-exam2-spec-card__header h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #0369a1;
-}
-
-.mcq-exam2-spec-card__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.spec-item {
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  padding: 0.6rem 0.8rem;
-  border-radius: 6px;
-  border: 1px solid #e0f2fe;
-}
-
-.spec-item strong {
-  font-size: 0.95rem;
-  color: #0c4a6e;
-}
-
-.spec-item span {
-  font-size: 0.75rem;
-  color: #64748b;
-}
-
-.spec-note {
-  margin: 0;
-  color: #475569;
 }
 
 .mcq-download-grid {
@@ -1433,7 +1381,7 @@ img {
 .mcq-drill-table tbody td[data-label="Difficulty"],
 .mcq-drill-table tbody td[data-label="Use it for"],
 .mcq-drill-table tbody td[data-label="Questions"],
-.mcq-drill-table tbody td[data-label="Time limit"],
+.mcq-drill-table tbody td[data-label="Target"],
 .mcq-drill-table tbody td[data-label="Last completion"] {
   text-align: center;
 }
@@ -1560,7 +1508,7 @@ img {
   color: var(--text);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .mcq-drill-table-wrap { overflow-x: visible; background: transparent; box-shadow: none; border: 0; }
   .mcq-drill-table { font-size: 0.95rem; }
   .mcq-drill-table thead { display: none; }
@@ -1790,52 +1738,146 @@ img {
   margin-top: 1rem;
 }
 
-/* MCQ Selector Tabs */
-.mcq-tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 2px solid var(--line);
-  padding-bottom: 2px;
+.mcq-page #question-text,
+.mcq-page #results-title {
+  scroll-margin-top: 6rem;
 }
 
-.mcq-tabs__button {
-  appearance: none;
-  background: none;
-  border: none;
-  color: var(--text-muted, #666);
-  font-family: inherit;
-  font-size: 1.05rem;
-  font-weight: 600;
-  padding: 0.6rem 1.2rem;
-  cursor: pointer;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  transition: all 0.2s ease;
-  position: relative;
+.mcq-page #quiz-selection-title {
+  font-family: var(--font-heading);
+  margin: 0;
 }
 
-.mcq-tabs__button::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background-color: transparent;
-  transition: background-color 0.2s ease;
-  border-radius: 2px;
+.mcq-page #drill-summary {
+  color: var(--muted);
+  margin: 0.25rem 0 1rem;
 }
 
-.mcq-tabs__button:hover {
-  color: var(--text);
-  background: var(--surface-hover, rgba(0, 0, 0, 0.03));
+.mcq-page #score-summary,
+.mcq-page .mcq-option,
+.mcq-page .mcq-report-table td {
+  overflow-wrap: anywhere;
 }
 
-.mcq-tabs__button--active {
-  color: var(--accent);
+.mcq-options {
+  min-width: 0;
+}
+
+@media (min-width: 1101px) {
+  .mcq-report-table { table-layout: fixed; }
+  .mcq-report-table th, .mcq-report-table td { padding: 0.65rem; }
+  .mcq-report-table th:nth-child(1) { width: 21%; }
+  .mcq-report-table th:nth-child(2) { width: 21%; }
+  .mcq-report-table th:nth-child(3) { width: 13%; }
+  .mcq-report-table th:nth-child(4) { width: 24%; }
+  .mcq-report-table th:nth-child(5) { width: 10%; }
+  .mcq-report-table th:nth-child(6) { width: 11%; }
+}
+
+/* Keep the start buttons and explanations in view on tablets and phones. */
+@media (max-width: 1100px) {
+  .mcq-drill-table,
+  .mcq-drill-table tbody,
+  .mcq-report-table,
+  .mcq-report-table tbody,
+  .mcq-report-table tbody tr,
+  .mcq-report-table tbody td {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .mcq-drill-table tbody td[data-label="Actions"]::before {
+    display: none;
+  }
+
+  .mcq-drill-table tbody td[data-label="Difficulty"] .mcq-difficulty-stars {
+    margin-left: auto;
+  }
+
+  .mcq-report-table thead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mcq-report-table thead tr {
+    display: grid;
+    grid-template-rows: repeat(6, 3.3rem);
+  }
+
+  .mcq-report-table th {
+    display: flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.83rem;
+  }
+
+  .mcq-report-table tbody tr {
+    border-top: 3px solid var(--accent-strong);
+  }
+
+  .mcq-report-table tbody td {
+    padding: 0.65rem 1rem;
+  }
+
+  .mcq-report-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 680px) and (max-width: 1100px) {
+  .mcq-drill-table tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .mcq-drill-table tbody tr {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mcq-drill-table tbody td[data-label="Actions"] {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-header__inner:has(.mcq-header-timer:not([hidden])) {
+    gap: 0.4rem;
+  }
+
+  .mcq-header-timer {
+    padding: 0.35rem 0.6rem;
+  }
+
+  .mcq-question-card, .mcq-results__summary {
+    padding: 1rem;
+  }
+
+  .mcq-option {
+    gap: 0.4rem;
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+.mcq-exam-rules {
+  border-left: 3px solid var(--accent);
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.mcq-review-link {
+  color: var(--accent-strong);
   font-weight: 700;
+  text-underline-offset: 0.2em;
 }
 
-.mcq-tabs__button--active::after {
-  background-color: var(--accent);
+.mcq-selection > p {
+  margin: 0.25rem 0;
 }

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MCQ Practice Drills | Bharat Kini</title>
+    <title>Exam 3 Practice Drills | Bharat Kini</title>
     <meta
       name="description"
-      content="Timed MCQ practice drills with local scoring, review table, filters, sorting, and Excel export."
+      content="Practise for Exam 3 with timed MCQs, answer explanations and downloadable results. Progress stays on this device."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -16,28 +16,28 @@
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bharat Kini" />
-    <meta property="og:title" content="MCQ Practice Drills | Bharat Kini" />
+    <meta property="og:title" content="Exam 3 Practice Drills | Bharat Kini" />
     <meta
       property="og:description"
-      content="Timed MCQ practice drills with local scoring, review table, filters, sorting, and Excel export."
+      content="Practise for Exam 3 with timed MCQs, answer explanations and downloadable results. Progress stays on this device."
     />
     <meta property="og:url" content="https://bharatkini.com/pages/exam-prep.html" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="MCQ Practice Drills | Bharat Kini" />
+    <meta name="twitter:title" content="Exam 3 Practice Drills | Bharat Kini" />
     <meta
       name="twitter:description"
-      content="Timed MCQ practice drills with local scoring, review table, filters, sorting, and Excel export."
+      content="Practise for Exam 3 with timed MCQs, answer explanations and downloadable results. Progress stays on this device."
     />
-    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="../assets/css/styles.css?v=20261212-ex3" />
   </head>
-  <body>
+  <body id="exam3">
     <!-- Disclaimer modal: shown on first visit until user accepts -->
     <div id="disclaimer-modal" class="mcq-disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title" hidden>
       <div class="mcq-disclaimer-modal__inner">
         <h2 id="disclaimer-modal-title">Disclaimer</h2>
         <div class="mcq-disclaimer-modal__body">
           <p>These MCQ drills are a personal study tool built by Bharat Kini to prepare for his own exam. They are not affiliated with, endorsed by, or sourced from any institution, university, professor, examination body, or educational organisation.</p>
-          <p>The questions were drafted by Bharat with the help of AI based on publicly available online study material — they are not official, verified, or curated by any subject-matter authority.</p>
+          <p>Bharat used AI to draft these original practice questions. They are unofficial and have not been verified by an examination authority.</p>
           <p>If you choose to use these drills:</p>
           <ul>
             <li>You do so entirely at your own risk and on the understanding that the questions, options, and stated answers may contain errors, outdated information, or misinterpretations.</li>
@@ -62,9 +62,9 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="wordmark" href="../index.html">Bharat Kini</a>
-        <div id="header-timer-wrap" class="mcq-header-timer" hidden aria-live="polite">
-          <span class="mcq-timer__label">Timer</span>
-          <strong id="timer-display">60:00</strong>
+        <div id="header-timer-wrap" class="mcq-header-timer" hidden role="timer">
+          <span class="mcq-timer__label">Remaining</span>
+          <strong id="timer-display">00:00</strong>
         </div>
         <div class="site-header__right">
           <button
@@ -92,21 +92,28 @@
     <main id="main-content" class="page-shell mcq-page">
       <!-- Disclaimer banner: shown after acceptance, rotates through disclaimer segments.
            Hover expands to show the full disclaimer text. -->
-      <div id="disclaimer-banner" class="mcq-disclaimer-banner" hidden aria-live="polite">
+      <div id="disclaimer-banner" class="mcq-disclaimer-banner" hidden aria-live="off">
         <p class="mcq-disclaimer-banner__text" id="disclaimer-banner-text"></p>
         <div class="mcq-disclaimer-banner__full" aria-hidden="true">
           <p>These MCQ drills are a personal study tool built by Bharat Kini to prepare for his own exam. They are not affiliated with, endorsed by, or sourced from any institution, university, professor, examination body, or educational organisation.</p>
-          <p>The questions were drafted by Bharat with the help of AI based on publicly available online study material — they are not official, verified, or curated by any subject-matter authority.</p>
+          <p>Bharat used AI to draft these original practice questions. They are unofficial and have not been verified by an examination authority.</p>
           <p>If you choose to use these drills: You do so entirely at your own risk and on the understanding that the questions, options, and stated answers may contain errors, outdated information, or misinterpretations. The drills are not a substitute for official study materials, coursework, or examination-preparation resources from your institution. You are strongly encouraged to use professionally prepared materials instead. You release Bharat Kini from any liability for outcomes including (but not limited to) incorrect answers, exam performance, lost study time, missed grades, or any other direct or indirect consequence of using this content. The author does not recommend using these drills as your primary or sole preparation resource.</p>
           <p>By starting any drill on this page you have acknowledged that you have read and accepted this disclaimer.</p>
         </div>
       </div>
       <div class="container">
         <header id="mcq-page-header" class="page-header mcq-header">
-          <p class="eyebrow">Exam Prep</p>
-          <h1>Timed MCQ practice.</h1>
+          <p class="eyebrow">Exam prep</p>
+          <h1>Exam 3 practice</h1>
           <p class="page-intro">
-            Pick one drill, answer one question at a time, and review only after the attempt ends.
+            Each drill has <strong>45 questions in 60 minutes</strong>. Allow 80 seconds per question. There is no negative marking.
+          </p>
+          <p class="mcq-exam-rules">
+            <strong>Exam coverage</strong> · Sessions from 30 August to 6 December 2026, inclusive.
+            Closed book. No calculator, paper or Excel.
+          </p>
+          <p>
+            <a class="mcq-review-link" href="exam-3-review.html">Open the printable Exam 3 quick review</a>
           </p>
         </header>
 
@@ -123,55 +130,13 @@
         </section>
 
         <section id="quiz-selection" class="mcq-selection" aria-labelledby="quiz-selection-title">
-          <div class="section-heading">
-            <p class="eyebrow">Choose Drill</p>
-            <h2 id="quiz-selection-title">Select your MCQ set.</h2>
-            <p class="page-intro">
-              Five drills per exam, tiered by difficulty. Completion time is saved on this device only.
-            </p>
-          </div>
-
-          <div class="mcq-tabs" role="tablist">
-            <button role="tab" class="mcq-tabs__button mcq-tabs__button--active" aria-selected="true" id="tab-exam2" type="button">Exam 2</button>
-          </div>
-
-          <!-- Exam 2 Confirmed Specification Banner -->
-          <div id="exam2-spec-banner" class="mcq-exam2-spec-card" hidden>
-            <div class="mcq-exam2-spec-card__header">
-              <span class="mcq-badge" style="background:#0284c7; color:#fff;">CONFIRMED EXAM RULES</span>
-              <h3>Exam 2 Specifications</h3>
-            </div>
-            <div class="mcq-exam2-spec-card__grid">
-              <div class="spec-item"><strong>45 Questions</strong><span>Single Attempt</span></div>
-              <div class="spec-item"><strong>60 Minutes</strong><span>Duration</span></div>
-              <div class="spec-item"><strong>Sun 16 Aug, 3:30–4:30 PM</strong><span>Exam Window</span></div>
-              <div class="spec-item"><strong>No Negative Marking</strong><span>0 Penalty</span></div>
-            </div>
-            <div class="mcq-download-section" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #bae6fd;">
-              <div class="mcq-download-group" style="margin-bottom: 0.75rem;">
-                <strong style="font-size: 0.85rem; color: #0369a1; display: block; margin-bottom: 0.5rem;">Study Resources</strong>
-                <div class="mcq-download-grid">
-                  <a href="../assets/downloads/exam-2/cheat-sheet.pdf" download="cheat-sheet.pdf" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">📄</span> Cheat Sheet <small>(PDF)</small></a>
-                  <a href="../assets/downloads/exam-2/flashcards.pdf" download="flashcards.pdf" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">🃏</span> Active Flashcards <small>(PDF)</small></a>
-                  <a href="../assets/downloads/exam-2/cram-sheet.pdf" download="cram-sheet.pdf" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">⚡</span> 30-Min Cram Sheet <small>(PDF)</small></a>
-                  <a href="../assets/downloads/exam-2/test-day-tactics.pdf" download="test-day-tactics.pdf" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">🎯</span> Test-Day Tactics <small>(PDF)</small></a>
-                  <a href="../assets/downloads/exam-2/preflight-checklist.pdf" download="preflight-checklist.pdf" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">🛠️</span> Preflight Checklist <small>(PDF)</small></a>
-                </div>
-              </div>
-
-              <div class="mcq-download-group">
-                <strong style="font-size: 0.85rem; color: #0369a1; display: block; margin-bottom: 0.5rem;">Wallpapers</strong>
-                <div class="mcq-download-grid">
-                  <a href="../assets/downloads/exam-2/phone-schedule-wallpaper.png" download="phone-schedule-wallpaper.png" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">📱</span> Phone Wallpaper <small>(PNG)</small></a>
-                  <a href="../assets/downloads/exam-2/desktop-schedule-wallpaper.png" download="desktop-schedule-wallpaper.png" class="mcq-download-btn"><span class="btn-icon" aria-hidden="true">🖥️</span> Desktop Wallpaper <small>(PNG)</small></a>
-                </div>
-              </div>
-            </div>
-          </div>
-
+          <h2 id="quiz-selection-title">Choose a drill</h2>
+          <p>In practice, the timer switches to elapsed time at 60 minutes. Submit when ready to see answer explanations.</p>
+          <p id="drill-summary">Your progress and results stay in this browser.</p>
+          <noscript>Enable JavaScript to start a drill.</noscript>
           <div id="quiz-options" class="mcq-drill-table-wrap"></div>
           <p class="mcq-table-footnote">
-            <button id="reset-completions" type="button" class="link-button">Reset completion times</button>
+            <button id="reset-completions" type="button" class="link-button">Clear saved results</button>
           </p>
         </section>
 
@@ -185,11 +150,11 @@
 
           <article class="mcq-question-card" aria-live="polite">
             <div class="mcq-progress-row">
-              <span id="question-progress">Question 1 of 50</span>
+              <span id="question-progress">Question 1</span>
               <span id="answered-count">0 answered</span>
             </div>
-            <h3 id="question-text"></h3>
-            <fieldset id="option-list" class="mcq-options">
+            <h3 id="question-text" tabindex="-1"></h3>
+            <fieldset id="option-list" class="mcq-options" aria-labelledby="question-text">
               <legend class="visually-hidden">Select one answer</legend>
             </fieldset>
             <div class="mcq-actions">
@@ -209,7 +174,7 @@
           <div class="mcq-results__summary">
             <div>
               <p class="eyebrow">Results</p>
-              <h2 id="results-title">Attempt report</h2>
+              <h2 id="results-title" tabindex="-1">Attempt report</h2>
               <p id="score-summary"></p>
             </div>
             <button id="restart-quiz" class="button button--secondary" type="button">Choose another drill</button>
@@ -230,7 +195,7 @@
                   <th scope="col" data-sort="question">Question</th>
                   <th scope="col" data-sort="options">4 options</th>
                   <th scope="col" data-sort="selected">Selected option</th>
-                  <th scope="col" data-sort="answer">Right answer</th>
+                  <th scope="col" data-sort="answer">Answer and explanation</th>
                   <th scope="col" data-sort="reviewStatus">Review status</th>
                   <th scope="col" data-sort="result">Result</th>
                 </tr>
@@ -238,7 +203,7 @@
                   <th scope="col"><input type="search" data-column-filter="question" aria-label="Filter questions" /></th>
                   <th scope="col"><input type="search" data-column-filter="options" aria-label="Filter options" /></th>
                   <th scope="col"><input type="search" data-column-filter="selected" aria-label="Filter selected answers" /></th>
-                  <th scope="col"><input type="search" data-column-filter="answer" aria-label="Filter right answers" /></th>
+                  <th scope="col"><input type="search" data-column-filter="answer" aria-label="Filter answers and explanations" /></th>
                   <th scope="col"><input type="search" data-column-filter="reviewStatus" aria-label="Filter review statuses" /></th>
                   <th scope="col"><input type="search" data-column-filter="result" aria-label="Filter result" /></th>
                 </tr>
@@ -259,7 +224,7 @@
     </footer>
 
     <script src="../assets/js/script.js"></script>
-    <script src="../assets/js/mcq-data.js?v=20260814-v2"></script>
-    <script src="../assets/js/mcq-practice.js?v=20260814-v2"></script>
+    <script src="../assets/js/mcq-data.js?v=20261212-ex3"></script>
+    <script src="../assets/js/mcq-practice.js?v=20261212-ex3"></script>
   </body>
 </html>

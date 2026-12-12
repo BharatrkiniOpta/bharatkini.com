@@ -34,18 +34,18 @@ const disclaimerDeny = document.querySelector("#disclaimer-deny");
 const disclaimerAccept = document.querySelector("#disclaimer-accept");
 const disclaimerBanner = document.querySelector("#disclaimer-banner");
 const disclaimerBannerText = document.querySelector("#disclaimer-banner-text");
-const tabExam1 = document.querySelector("#tab-exam1");
-const tabExam2 = document.querySelector("#tab-exam2");
-const tabExam3 = document.querySelector("#tab-exam3");
+// Publish one exam at a time. Ignore stale deep links, banks and saved attempts.
+const activeExam = 3;
+const examDrills = QUIZ_BANKS.filter((quiz) => quiz.exam === activeExam);
 
-const STORAGE_KEY = "bk-mcq-active-attempt-v1";
-const COMPLETION_STORAGE_KEY = "bk-mcq-completions-v1";
-const DISCLAIMER_STORAGE_KEY = "bk-mcq-disclaimer-v1";
+const STORAGE_KEY = "bk-mcq-exam3-active-attempt-v1";
+const COMPLETION_STORAGE_KEY = "bk-mcq-exam3-completions-v1";
+const DISCLAIMER_STORAGE_KEY = "bk-mcq-disclaimer-v2";
 const ATTEMPT_HISTORY_STATE = { mcqAttemptActive: true };
 
 const DISCLAIMER_SEGMENTS = [
   "⚠ Disclaimer — These MCQ drills are a personal study tool built by Bharat Kini for his own exam prep. Not affiliated with any institution, university, professor, examination body, or educational organisation.",
-  "⚠ Disclaimer — Questions were drafted by Bharat with AI assistance, based on publicly available online material. They are not official, verified, or curated by any subject-matter authority.",
+  "⚠ Disclaimer — Bharat used AI to draft these original practice questions. They are unofficial and have not been verified by an examination authority.",
   "⚠ Disclaimer — Use entirely at your own risk. Questions, options, and stated answers may contain errors, outdated information, or misinterpretations.",
   "⚠ Disclaimer — Not a substitute for official study materials or coursework. You are strongly encouraged to use professionally prepared materials instead.",
   "⚠ Disclaimer — By using these drills you release Bharat Kini from any liability for incorrect answers, exam performance, lost study time, missed grades, or any other direct or indirect consequence.",
@@ -67,7 +67,6 @@ let timerId;
 let reportRows = [];
 let sortState = { key: "result", direction: "asc" };
 let isAttemptActive = false;
-let activeExam = 1;
 
 // ── Test seam for controllable clock in automated QA ──
 if (typeof window !== "undefined") {
@@ -86,7 +85,7 @@ function getCurrentTime() {
 }
 
 function isOvertimeAllowed(quiz) {
-  return Boolean(quiz && quiz.exam === 2);
+  return Boolean(quiz && quiz.exam === activeExam);
 }
 
 function pad(value) {
@@ -145,7 +144,7 @@ function sanitizeAttempt(rawAttempt) {
     return null;
   }
 
-  const quiz = QUIZ_BANKS.find((bank) => bank.id === rawAttempt.quizId);
+  const quiz = examDrills.find((bank) => bank.id === rawAttempt.quizId);
   if (!quiz) {
     return null;
   }
@@ -236,13 +235,14 @@ function updateTimer() {
     if (allowOvertime) {
       const elapsedMs = Math.max(0, now - startedAt);
       timerDisplay.textContent = formatTime(elapsedMs);
+      headerTimerWrap.querySelector(".mcq-timer__label").textContent = "Elapsed";
       if (headerTimerWrap) {
         headerTimerWrap.classList.add("is-overtime");
         let badge = headerTimerWrap.querySelector(".mcq-timer__overtime-badge");
         if (!badge) {
           badge = document.createElement("span");
           badge.className = "mcq-timer__overtime-badge";
-          badge.textContent = "Target time exceeded";
+          badge.textContent = "Over target";
           badge.setAttribute("aria-label", "Target time exceeded");
           headerTimerWrap.appendChild(badge);
         }
@@ -262,7 +262,7 @@ function renderSavedAttemptNotice() {
     return;
   }
 
-  const quiz = QUIZ_BANKS.find((bank) => bank.id === savedAttempt.quizId);
+  const quiz = examDrills.find((bank) => bank.id === savedAttempt.quizId);
   if (!quiz) {
     resumePanel.hidden = true;
     return;
@@ -471,9 +471,12 @@ function renderQuizChoices() {
   const completions = loadCompletions();
   const inProgressId = savedAttempt ? savedAttempt.quizId : null;
 
-  const filteredQuizzes = QUIZ_BANKS.filter((quiz) => (quiz.exam ?? 1) === activeExam);
+  const count = examDrills.reduce((sum, drill) => sum + drill.questions.length, 0);
+  document.querySelector("#drill-summary").textContent = examDrills.length
+    ? `${count} questions across ${examDrills.length} drills. Your progress and results stay in this browser.`
+    : "Drills could not be loaded. Refresh this page to try again.";
 
-  const rowsHtml = filteredQuizzes.map((quiz, index) => {
+  const rowsHtml = examDrills.map((quiz, index) => {
     const completion = completions[quiz.id];
     const isInProgress = quiz.id === inProgressId;
     const rowClasses = ["mcq-drill-row"];
@@ -496,7 +499,7 @@ function renderQuizChoices() {
 
     const actionLabel = isInProgress ? "Resume" : "Start drill";
     const actionClass = isInProgress ? "button button--secondary mcq-action-button" : "button button--primary mcq-action-button";
-    const hasDownloadData = isInProgress || Boolean(completion && Array.isArray(completion.rows));
+    const hasDownloadData = !isInProgress && Boolean(completion?.rows?.length);
     const downloadDisabledAttr = hasDownloadData ? "" : "disabled";
 
     return `
@@ -513,12 +516,12 @@ function renderQuizChoices() {
         </td>
         <td data-label="Use it for">${escapeHtml(quiz.useCase)}</td>
         <td data-label="Questions">${quiz.questions.length}</td>
-        <td data-label="Time limit">${quiz.durationMinutes} min</td>
+        <td data-label="Target">${quiz.durationMinutes} min</td>
         <td data-label="Last completion">${lastCompletionCell}</td>
         <td data-label="Actions">
           <div class="mcq-action-buttons">
             <button class="${actionClass}" type="button" data-start-quiz="${escapeHtml(quiz.id)}">${actionLabel}</button>
-            <span class="mcq-tooltip-wrap"${hasDownloadData ? "" : ` data-tooltip="Start the drill first to enable this download"`}>
+            <span class="mcq-tooltip-wrap"${hasDownloadData ? "" : ` data-tooltip="Submit the drill to download your results"`}>
               <button class="button button--secondary mcq-action-button" type="button" data-download-quiz="${escapeHtml(quiz.id)}" ${downloadDisabledAttr}>Download report</button>
             </span>
           </div>
@@ -536,7 +539,7 @@ function renderQuizChoices() {
           <th scope="col">Difficulty</th>
           <th scope="col">Use it for</th>
           <th scope="col">Questions</th>
-          <th scope="col">Time limit</th>
+          <th scope="col">Target</th>
           <th scope="col">Last completion</th>
           <th scope="col">Actions</th>
         </tr>
@@ -549,7 +552,7 @@ function renderQuizChoices() {
 // Restore all mutable attempt state from a sanitized attempt object.
 // Used by both beginAttempt (live resume) and the expired-timer resume path.
 function restoreAttemptState(attempt) {
-  activeQuiz = QUIZ_BANKS.find((quiz) => quiz.id === attempt.quizId);
+  activeQuiz = examDrills.find((quiz) => quiz.id === attempt.quizId);
   attemptId = attempt.attemptId;
   activeQuestionIndex = attempt.activeQuestionIndex;
   answers = attempt.answers;
@@ -570,6 +573,7 @@ function beginAttempt(attempt) {
   }
 
   isAttemptActive = true;
+  headerTimerWrap.querySelector(".mcq-timer__label").textContent = "Remaining";
 
   window.clearInterval(timerId);
   if (headerTimerWrap) {
@@ -592,13 +596,18 @@ function beginAttempt(attempt) {
   quizSource.textContent = activeQuiz.source;
   history.pushState(ATTEMPT_HISTORY_STATE, "", window.location.href);
   renderQuestion();
+  questionText.focus();
   saveAttempt();
 }
 
 function startQuiz(quizId) {
   const existingAttempt = loadSavedAttempt();
+  if (existingAttempt?.quizId === quizId) {
+    beginAttempt(existingAttempt);
+    return;
+  }
 
-  if (existingAttempt && existingAttempt.quizId !== quizId) {
+  if (existingAttempt) {
     const shouldReplace = window.confirm("Starting this drill will discard your saved in-progress attempt. Continue?");
 
     if (!shouldReplace) {
@@ -608,7 +617,7 @@ function startQuiz(quizId) {
     clearSavedAttempt();
   }
 
-  const quiz = QUIZ_BANKS.find((bank) => bank.id === quizId);
+  const quiz = examDrills.find((bank) => bank.id === quizId);
 
   if (!quiz) {
     return;
@@ -738,6 +747,7 @@ function goToQuestion(index) {
   }
 
   renderQuestion();
+  questionText.focus();
 }
 
 function moveQuestion(delta) {
@@ -848,6 +858,8 @@ function buildReportRows() {
       options: question.options.map((option) => `${option.label}) ${option.text}`).join(" | "),
       selected: selected ? optionText(question, selected) : "Not answered",
       answer: optionText(question, question.answer),
+      explanation: question.explanation || "",
+      provisional: Boolean(question.provisional),
       reviewStatus: reviewStatus(index, selected),
       result,
       isCorrect: result === "Right",
@@ -895,6 +907,8 @@ function finishAttempt(message) {
       options: r.options,
       selected: r.selected,
       answer: r.answer,
+      explanation: r.explanation,
+      provisional: r.provisional,
       reviewStatus: r.reviewStatus,
       result: r.result,
     })),
@@ -907,6 +921,7 @@ function finishAttempt(message) {
   });
   sortState = { key: "result", direction: "asc" };
   renderReportTable();
+  document.querySelector("#results-title").focus();
 }
 
 function normalized(value) {
@@ -921,9 +936,12 @@ function filteredRows() {
   }));
 
   return reportRows.filter((row) => {
-    const values = [row.question, row.options, row.selected, row.answer, row.reviewStatus, row.result];
+    const values = [row.question, row.options, row.selected, row.answer, row.explanation, row.reviewStatus, row.result];
     const matchesGlobal = !globalNeedle || values.some((value) => normalized(value).includes(globalNeedle));
-    const matchesColumns = filters.every((filter) => !filter.value || normalized(row[filter.key]).includes(filter.value));
+    const matchesColumns = filters.every(({ key, value }) => {
+      const content = key === "answer" ? row.answer + " " + row.explanation : row[key];
+      return !value || normalized(content).includes(value);
+    });
     return matchesGlobal && matchesColumns;
   });
 }
@@ -961,18 +979,18 @@ function renderReportTable() {
   });
   resultsBody.innerHTML = rows.map((row) => `
     <tr class="${resultClass(row)}">
-      <td>
+      <td data-label="Question">
         ${row.provisional ? '<span class="mcq-badge mcq-badge--provisional">[PROVISIONAL]</span>' : ''}
         ${escapeHtml(row.question)}
       </td>
-      <td>${escapeHtml(row.options)}</td>
-      <td>${escapeHtml(row.selected)}</td>
-      <td>
+      <td data-label="Options">${escapeHtml(row.options)}</td>
+      <td data-label="Your answer">${escapeHtml(row.selected)}</td>
+      <td data-label="Correct answer">
         <strong>${escapeHtml(row.answer)}</strong>
-        ${row.explanation ? `<div class="mcq-explanation-box"><strong>Explanation:</strong> ${escapeHtml(row.explanation)}</div>` : ''}
+        ${row.explanation ? `<div class="mcq-explanation-box">${escapeHtml(row.explanation)}</div>` : ''}
       </td>
-      <td>${escapeHtml(row.reviewStatus)}</td>
-      <td><span class="mcq-result-pill ${resultClass(row)}">${escapeHtml(row.result)}</span></td>
+      <td data-label="Review status">${escapeHtml(row.reviewStatus)}</td>
+      <td data-label="Result"><span class="mcq-result-pill ${resultClass(row)}">${escapeHtml(row.result)}</span></td>
     </tr>
   `).join("");
 }
@@ -1086,8 +1104,8 @@ function spreadsheetRow(values, rowIndex) {
 }
 
 function createXlsxBlob(rows) {
-  const headers = ["Question", "4 options", "Selected option", "Right answer", "Review status", "Result"];
-  const sheetRows = [headers, ...rows.map((row) => [row.question, row.options, row.selected, row.answer, row.reviewStatus, row.result])]
+  const headers = ["Question", "4 options", "Selected option", "Right answer", "Explanation", "Review status", "Result"];
+  const sheetRows = [headers, ...rows.map((row) => [row.question, row.options, row.selected, row.answer, row.explanation, row.reviewStatus, row.result])]
     .map((values, index) => spreadsheetRow(values, index + 1))
     .join("");
   const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1110,62 +1128,11 @@ function createXlsxBlob(rows) {
   ]);
 }
 
-// Build report rows from any saved attempt for the drill-table download button.
-// Unanswered questions are labelled "Unattempted" rather than "Not answered".
-function buildDownloadRowsFromAttempt(quiz, attempt) {
-  return quiz.questions.map((question, index) => {
-    const sel = attempt.answers[index] || "";
-    const flagged = attempt.reviewFlags[index];
-    const left = attempt.reviewLeft[index];
-    const revisited = attempt.reviewRevisited[index];
-    const changed = attempt.reviewAnswerChanged[index];
-
-    let rvStatus;
-    if (!flagged) {
-      rvStatus = "Not marked for review";
-    } else if (left && !revisited) {
-      rvStatus = "Marked for review and not visited later";
-    } else if (changed) {
-      rvStatus = "Marked for review and answer changed";
-    } else if (revisited && !changed) {
-      rvStatus = "Marked for review and answer not changed";
-    } else if (sel) {
-      rvStatus = "Marked for review and answered";
-    } else {
-      rvStatus = "Marked for review and not answered";
-    }
-
-    return {
-      question: `Q${question.sourceNumber}. ${question.question}`,
-      options: question.options.map((o) => `${o.label}) ${o.text}`).join(" | "),
-      selected: sel ? optionText(question, sel) : "Unattempted",
-      answer: optionText(question, question.answer),
-      reviewStatus: rvStatus,
-      result: sel ? (sel === question.answer ? "Right" : "Wrong") : "Unattempted",
-      explanation: question.explanation || "",
-      provisional: Boolean(question.provisional),
-    };
-  });
-}
-
-// Download the Excel report for a drill directly from the drill-selection table.
-// Works for both in-progress (saved attempt) and completed (stored rows) drills.
+// The answer key becomes available in the report only after submission.
 function downloadExcelForQuiz(quizId) {
-  const quiz = QUIZ_BANKS.find((b) => b.id === quizId);
-  if (!quiz) return;
-
-  const savedAttempt = loadSavedAttempt();
-  const completions = loadCompletions();
-  const completion = completions[quizId];
-
-  let rows;
-  if (savedAttempt && savedAttempt.quizId === quizId) {
-    rows = buildDownloadRowsFromAttempt(quiz, savedAttempt);
-  } else if (completion && Array.isArray(completion.rows)) {
-    rows = completion.rows;
-  } else {
-    return;
-  }
+  const quiz = examDrills.find((b) => b.id === quizId);
+  const rows = loadCompletions()[quizId]?.rows;
+  if (!quiz || loadSavedAttempt()?.quizId === quizId || !rows?.length) return;
 
   const blob = createXlsxBlob(rows);
   const url = URL.createObjectURL(blob);
@@ -1239,7 +1206,7 @@ resumeAttempt?.addEventListener("click", () => {
   const savedAttempt = loadSavedAttempt();
 
   if (savedAttempt) {
-    const quiz = QUIZ_BANKS.find((bank) => bank.id === savedAttempt.quizId);
+    const quiz = examDrills.find((bank) => bank.id === savedAttempt.quizId);
     const allowOvertime = isOvertimeAllowed(quiz);
     const now = getCurrentTime();
 
@@ -1265,7 +1232,7 @@ restartQuiz?.addEventListener("click", () => {
   window.clearInterval(timerId);
   isAttemptActive = false;
   activeQuiz = undefined;
-  timerDisplay.textContent = "60:00";
+  timerDisplay.textContent = "00:00";
   if (headerTimerWrap) {
     headerTimerWrap.hidden = true;
     headerTimerWrap.classList.remove("is-overtime");
@@ -1278,9 +1245,10 @@ restartQuiz?.addEventListener("click", () => {
   quizSelection.hidden = false;
   renderQuizChoices();
   renderSavedAttemptNotice();
+  window.scrollTo({top: 0, behavior: "instant"});
 });
 resetCompletionsButton?.addEventListener("click", () => {
-  const ok = window.confirm("Clear all saved completion times for the 5 drills on this device?");
+  const ok = window.confirm("Clear all saved Exam 3 scores, times and reports in this browser?");
   if (!ok) return;
   clearAllCompletions();
   renderQuizChoices();
@@ -1373,6 +1341,7 @@ disclaimerAccept?.addEventListener("click", () => {
   }
   setBackgroundInert(false);
   startRotatingBanner();
+  window.scrollTo({top: 0, behavior: "instant"});
 });
 
 // Pause rotation while hovering (full text shown via CSS); resume on leave.
@@ -1384,53 +1353,9 @@ disclaimerBanner?.addEventListener("mouseleave", () => {
   bannerRotateId = window.setInterval(rotateBannerSegment, 5000);
 });
 
-const TAB_STORAGE_KEY = "bk-mcq-active-tab-v1";
-
-function loadActiveTab() {
-  if (window.history?.replaceState && window.location.hash !== "#exam2") {
-    window.history.replaceState(null, "", "#exam2");
-  }
-  return 2;
+if (/^#exam\d+$/i.test(location.hash) && location.hash !== "#exam3") {
+  history.replaceState(null, "", "#exam3");
 }
-
-function setActiveTab(examNumber) {
-  activeExam = examNumber;
-  try {
-    localStorage.setItem(TAB_STORAGE_KEY, String(examNumber));
-    if (window.history?.replaceState) {
-      window.history.replaceState(null, "", `#exam${examNumber}`);
-    }
-  } catch (e) {}
-
-  const specBanner = document.querySelector("#exam2-spec-banner");
-  if (specBanner) {
-    specBanner.hidden = examNumber !== 2;
-  }
-
-  const tabs = [
-    { el: tabExam1, num: 1 },
-    { el: tabExam2, num: 2 },
-    { el: tabExam3, num: 3 },
-  ];
-
-  tabs.forEach(({ el, num }) => {
-    if (!el) return;
-    if (num === examNumber) {
-      el.classList.add("mcq-tabs__button--active");
-      el.setAttribute("aria-selected", "true");
-    } else {
-      el.classList.remove("mcq-tabs__button--active");
-      el.setAttribute("aria-selected", "false");
-    }
-  });
-
-  renderQuizChoices();
-}
-
-tabExam1?.addEventListener("click", () => setActiveTab(1));
-tabExam2?.addEventListener("click", () => setActiveTab(2));
-tabExam3?.addEventListener("click", () => setActiveTab(3));
-
 checkDisclaimer();
-setActiveTab(loadActiveTab());
+renderQuizChoices();
 renderSavedAttemptNotice();

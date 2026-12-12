@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'">
+<title>Exam 3 quick review | Bharat Kini</title>
+<meta name="description" content="A printable revision sheet for Exam 3 with worked examples, decision rules and common mistakes.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://bharatkini.com/pages/exam-3-review.html">
+<link rel="stylesheet" href="../assets/css/styles.css?v=20261212">
+<style>
+main{max-width:1030px;width:92%;margin:0 auto;padding:2rem 0}
+nav,.end{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;font-weight:600;color:var(--accent-strong)}
+h1{font:normal clamp(2.1rem,6vw,4rem)/1.06 var(--font-heading);margin:1.25rem 0 .65rem}
+h2{font:normal 1.6rem/1.15 var(--font-heading);margin:0 0 .8rem;color:var(--accent-strong)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.6rem 0}
+article{padding:1.35rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;break-inside:avoid}
+p{margin:.6em 0}article p:last-child{margin-bottom:0}
+small{display:block;color:var(--muted)} .example{border-left:3px solid var(--warm);padding-left:.85em}
+.refs a{text-decoration:underline}
+@media(max-width:720px){.grid{grid-template-columns:1fr}article{padding:1rem}}
+@page{size:A4;margin:13mm}
+@media print{
+body{background:#fff;color:#111;font:9.6pt/1.29 Arial,sans-serif}main{padding:0;width:100%}
+nav,.end,.screen{display:none}h1{font-size:23pt;margin-top:0}h2{font-size:15pt}
+.grid{grid-template-columns:repeat(2,1fr);gap:3mm;margin:4mm 0}article{padding:3mm;border-radius:0}
+.part2{break-before:page}.refs{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Study navigation"><a href="exam-prep.html">← Exam 3 practice</a><span>Personal study notes · Bharat Kini</span></nav>
+<h1>Exam 3 quick review</h1>
+<p>45 questions in 60 minutes gives you <strong>80 seconds per question</strong>. Aim for 15 questions every 20 minutes. With no penalty for wrong answers, give every question your best answer.</p>
+<small>Independent revision guide for the 30 August to 6 December sessions. Topic weights are unknown. Use this before the closed-book exam. <span class="screen">Use Print to save a two-page copy on A4.</span></small>
+<div class="grid">
+<article>
+<h2>01 · Costs and capacity</h2>
+<p><strong>Unit contribution</strong> = price − variable cost per unit. Fixed costs stay stable only within the relevant capacity range.</p>
+<p><strong>Break-even units</strong> = fixed cost ÷ unit contribution. Round up for indivisible units. Check that volume fits the assumed capacity and that contribution is positive.</p>
+<p class="example">₹6,000 fixed cost and ₹40 contribution need 150 sales. If the 101st sale raises fixed cost to ₹8,000, the threshold moves to 200.</p>
+<p>With a bottleneck, compare contribution per scarce minute. Include benefits forgone when a resource has another use. Exclude costs already incurred and unrecoverable.</p>
+</article>
+<article>
+<h2>02 · Forecasts and budgets</h2>
+<p>A <strong>forecast</strong> estimates demand. A target expresses ambition. A budget commits resources. Cap fulfilled demand at capacity in each scenario before taking its weighted average.</p>
+<p><strong>ROAS</strong> = attributed revenue ÷ ad spend. <strong>Net marketing ROI</strong> = (incremental contribution before campaign cost − campaign cost) ÷ campaign cost.</p>
+<p class="example">A campaign adds 40 orders contributing ₹75 each before the campaign fee. Spend ₹2,000 to earn ₹3,000 of contribution. Net ROI is ₹1,000 ÷ ₹2,000 = 50%.</p>
+<p>Use a credible baseline. A sale credited to a campaign may have happened anyway.</p>
+</article>
+<article>
+<h2>03 · Growth and retention</h2>
+<p><strong>CAC</strong> = relevant acquisition costs ÷ new customers acquired. Match the channel, time window and definition of a paying customer.</p>
+<p><strong>Contribution LTV</strong> sums expected lifetime contribution per acquired customer. With constant monthly churn, stable margin, no discounting and a first paid month, a simple estimate is monthly contribution ÷ monthly churn rate.</p>
+<p class="example">₹100 a month at 5% churn implies ₹2,000 before acquisition costs. A ₹600 CAC takes six paid months to recover for a customer who stays.</p>
+<p>Multiply sequential conversion rates. A 20% trial rate and 30% trial-to-paid rate give 6% overall. Changing channel mix can reverse an apparent trend.</p>
+</article>
+<article>
+<h2>04 · Scaling and Tableau</h2>
+<p><strong>Throughput</strong> is limited by the slowest required stage. Backlog shrinks by completions minus arrivals. Cash cycle = inventory days + receivable days − payable days.</p>
+<p><strong>Check the grain.</strong> One row per line item can repeat an order total. Count distinct order IDs for orders. Aggregate items to order level before joining to order totals, or relate tables at their proper grain.</p>
+<p class="example">For 4 wins in 5 attempts and 6 in 15, pool wins and attempts. 10 ÷ 20 = 50%. Averaging the two rates gives 60% and overweights the small group.</p>
+<p>In Tableau, a FIXED expression runs before regular dimension filters. A context filter can restrict the input first. A filter action narrows a view. Highlighting keeps other marks visible.</p>
+</article>
+</div>
+<div class="part2">
+<div class="grid">
+<article>
+<h2>05 · Agile and Scrum</h2>
+<p>Discovery tests assumptions. A paid manual pilot can test demand before automation. <strong>Iterate</strong> to improve a solution. <strong>Increment</strong> by adding usable capability.</p>
+<p>A project delivers an output. A programme coordinates related work to realise benefits. A portfolio allocates investment across initiatives.</p>
+<p><strong>Scrum commitments</strong> pair the Product Backlog with the Product Goal, the Sprint Backlog with the Sprint Goal, and the Increment with the Definition of Done.</p>
+<p>The Product Owner is accountable for backlog ordering. Developers adapt their plan. The Scrum Master helps the team use Scrum effectively. Review the product with stakeholders and improve team practice in the retrospective.</p>
+</article>
+<article>
+<h2>06 · Stories and flow</h2>
+<p>Split an epic into usable journeys. A story identifies the user, need and value. Acceptance criteria specify observable results. The Definition of Done sets a shared quality standard.</p>
+<p><strong>Jira</strong> reports depend on status mapping. A burndown tracks remaining work. Added scope can raise it. A widening band on a cumulative flow chart signals accumulating items in a stage.</p>
+<p class="example">For stable flow with consistent boundaries, 15 active items ÷ 5 completions per day gives 3 days of average cycle time. Check the age of unfinished work too.</p>
+<p>Lead time from request includes the wait before work begins. Story points are relative estimates. Use the same team’s past velocity for a rough forecast.</p>
+</article>
+<article>
+<h2>07 · Rights and AI ideation</h2>
+<p>Match the asset to the question. Consider copyright for original expression, a trade mark for brand identity, a registered design for eligible appearance and a patent for an eligible invention. Check permissions before reuse and disclosure timing before filing.</p>
+<p><strong>Diverge</strong> by exploring different solutions under a real constraint. <strong>Converge</strong> by ranking ideas on customer need, feasibility and expected value. Turn the weakest assumption into a test.</p>
+<p>Generated opinions are hypotheses. Verify citations and requirements, avoid exposing private records, and evaluate the final prompt on fresh cases. Compare against a simpler baseline with review costs included.</p>
+</article>
+<article>
+<h2>08 · Platforms and pricing</h2>
+<p>Trace the payer, user and delivery route. B2B serves a business. B2C serves a consumer directly. In B2B2C a business partner helps deliver the offering to an end consumer.</p>
+<p><strong>Network effects</strong> change user value as participation changes. Economies of scale change unit costs. Start a marketplace in one dense segment and measure successful matches within a time limit.</p>
+<p class="example">₹5 on a ₹100 booking is a 5% take rate. If variable support costs ₹6, the platform loses ₹1 of contribution. More bookings deepen that loss.</p>
+<p>Usage pricing bills activity. Outcome pricing requires an agreed success measure. Count failed attempts, oversight and recovery costs too.</p>
+</article>
+<article>
+<h2>09 · Release decisions</h2>
+<p>Test the whole journey, including retries, boundary inputs and recovery. Regression checks catch damage to existing behaviour. User acceptance checks whether the workflow meets business needs.</p>
+<p>Rank risk by likelihood × impact when specified. A severe unresolved failure can block release despite a high pass rate. Set rollback criteria before the pilot and measure the exposed group separately.</p>
+</article>
+<article>
+<h2>10 · Service recovery</h2>
+<p>Restore service during an incident. Investigate causes and prevent recurrence through problem management. First response, restoration and final resolution can occur at different times. Read the stated MTTR clock.</p>
+<p>Metrics show a trend, logs record events and traces connect the steps of a request. Check p95 latency, failed journeys and customer effort alongside uptime. For AI, inspect factual errors by segment.</p>
+</article>
+</div>
+<small class="refs">Further reading · <a href="https://scrumguides.org/scrum-guide.html">Scrum Guide</a> · <a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-the-cumulative-flow-diagram/">Jira flow</a> · <a href="https://help.tableau.com/current/pro/desktop/en-us/order_of_operations.htm">Tableau filters</a> · <a href="https://www.wipo.int/en/web/about-ip/">WIPO</a> · <a href="https://ipindia.gov.in/basics-of-patents">IP India</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a></small>
+</div>
+<p class="end"><a href="exam-prep.html">Return to the three practice drills →</a></p>
+</main>
+</body>
+</html>
